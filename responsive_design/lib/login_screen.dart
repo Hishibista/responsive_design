@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:responsive_design/auth_service.dart';
+import 'package:responsive_design/profile_card.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,6 +21,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // object used for extracting data from fields 
   final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  bool _isLoading = false; //spinning circle feedback
+  final _authService = AuthService();
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +48,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 20),
                 _password(),
                 const SizedBox(height: 20), 
-                _loginButton(),
+
+                // show a spinning circle while logging in
+                _isLoading ? const CircularProgressIndicator() : _loginButton(),
               ]
             ),
           ),
@@ -76,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _password() {
     return TextFormField(
-      controller: null,
+      controller: _passwordController,
       obscureText: _passHidden,
       decoration: InputDecoration(
         labelText: 'Password',
@@ -105,16 +115,43 @@ class _LoginScreenState extends State<LoginScreen> {
       child: const Text('LogIn'),
       );
 } 
-void _submitLogin(){
-  //call all of the validator fucntion in the form
-  //Certain current state is not going to be null
-  if(_formKey.currentState!.validate()){
-    final username = _usernameController.text.trim();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Login User $username')),
-      );
+void _submitLogin()async{
+  if(!_formKey.currentState!.validate()) return;
+
+  // start spinning the progress indicator
+  setState(() =>_isLoading = true);
+
+  final email = _usernameController.text; 
+  final password = _passwordController.text;
+
+  try{
+    await _authService.signIn(email: email, password: password);
+
+    //from the inherited state we can check to make sure the
+    // signing widget is still on the screen
+    if(!mounted) return; //TO DO signout 
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (context) => const ProfileCard()),
+    );
   }
+  catch(e){
+    if(!mounted)return; //TODO error popup (Toast)
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(e.toString()),
+        backgroundColor: Colors.red,
+        ),
+    );
+  }
+  finally{
+    setState(() => _isLoading = false);      
+  }
+
+  
+  }// _submitlogin
 }
 
   
-}
+

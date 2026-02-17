@@ -1,5 +1,20 @@
 # responsive_design
 
+## lab 4
+
+- debug your project so that login workd 
+- create an account screen by adding button to login screen
+- check for errors like account already exists
+- reset password 
+- on successful login go to a success screen (and not profile screen)
+- on successful create account naviagte back to login screen 
+- first and last name 
+- username 
+- password 
+- create account button
+- add a sing out button on the sucess screen
+
+
 A new Flutter project.
 
 ## Getting Started
